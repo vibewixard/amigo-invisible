@@ -11,12 +11,12 @@ npm start
 
 Requiere Node 20.12 o superior. No tiene dependencias.
 
-- **Organizador:** `http://localhost:3001`. Solo funciona desde el propio ordenador: crear grupos y panel.
+- **Organizador:** `http://<ip-del-servidor>:3001`. Sirve para crear grupos y ver el panel, y es accesible desde la red local. No lo publiques en internet.
 - **Pública:** `http://localhost:3000`. Es la que se pone online: unirse y ver el resultado.
 
 ## Cómo funciona
 
-1. El organizador crea el grupo (participantes y exclusiones de un solo sentido) en local. El sorteo se hace en ese momento.
+1. El organizador crea el grupo (participantes y exclusiones de un solo sentido) desde el puerto del organizador. El sorteo se hace en ese momento.
 2. Manda el enlace del grupo, que lleva un identificador aleatorio de 43 caracteres.
 3. Cada participante coge su nombre (queda bloqueado), pone una palabra secreta y ve al instante a quién le regala.
 

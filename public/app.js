@@ -77,7 +77,13 @@ document.addEventListener('click', e => {
 });
 app.addEventListener('click', async e => {
   const c = e.target.closest('[data-copy]');
-  if (c){ await navigator.clipboard.writeText(c.dataset.copy); const t=c.textContent; c.textContent='✅ Copiado'; setTimeout(()=>c.textContent=t,1500); }
+  if (c){
+    try { await navigator.clipboard.writeText(c.dataset.copy); }
+    catch { // por http en la red local no hay portapapeles moderno
+      const ta = document.createElement('textarea'); ta.value = c.dataset.copy; document.body.appendChild(ta);
+      ta.select(); document.execCommand('copy'); ta.remove();
+    }
+    const t=c.textContent; c.textContent='✅ Copiado'; setTimeout(()=>c.textContent=t,1500); }
   const s = e.target.closest('[data-share]');
   if (s) navigator.share({ text: s.dataset.text, url: s.dataset.share }).catch(()=>{});
 });
@@ -439,11 +445,14 @@ function viewClosed(){
 async function route(){
   clearInterval(pollTimer);
   if (!CONF) { try { CONF = await api('GET', '/api/config'); } catch (e) { return fail(e.message); } }
-  if (!window.isSecureContext) return fail('Esta página necesita HTTPS (o abrirse en localhost) para poder cifrar.');
-  if (!await supported()) return fail('Tu navegador es demasiado antiguo para el cifrado que usa esta página. Actualízalo.');
   const [, kind, id] = location.pathname.split('/');
   try {
-    if (kind === 'g' && id) await viewGroup(id);
+    if (kind === 'g' && id) {
+      // Solo la parte de participantes cifra; el panel del organizador funciona también por http en la red local.
+      if (!window.isSecureContext) return fail('Esta página necesita HTTPS (o abrirse en localhost) para poder cifrar.');
+      if (!await supported()) return fail('Tu navegador es demasiado antiguo para el cifrado que usa esta página. Actualízalo.');
+      await viewGroup(id);
+    }
     else if (!CONF.admin) viewClosed();             // en la web pública no se puede preparar nada
     else if (kind === 'a' && id) await viewAdmin(id);
     else viewHome();

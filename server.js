@@ -19,7 +19,7 @@ const ENV_FILE = path.join(__dirname, '.env');
 if (fs.existsSync(ENV_FILE)) process.loadEnvFile(ENV_FILE);
 
 const PORT = +process.env.PORT || 3000;             // público: unirse y ver el resultado
-const ADMIN_PORT = +process.env.ADMIN_PORT || 3001;  // solo este ordenador: crear grupos y panel
+const ADMIN_PORT = +process.env.ADMIN_PORT || 3001;  // organizador: crear grupos y panel (no lo publiques en internet)
 const PUBLIC_URL = (process.env.PUBLIC_URL || `http://localhost:${PORT}`).replace(/\/+$/, '');
 const DATA = path.resolve(__dirname, process.env.DATA_DIR || 'data');
 const DB_FILE = path.join(DATA, 'db.json');
@@ -224,19 +224,10 @@ function readBody(req) {
   });
 }
 
-// Petición de este mismo ordenador y sin pasar por un proxy/túnel (que añaden estas cabeceras)
-const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
-const PROXY_HEADERS = ['x-forwarded-for', 'x-real-ip', 'forwarded', 'cf-connecting-ip', 'true-client-ip', 'x-forwarded-host'];
-const isLocalRequest = (req) =>
-  LOOPBACK.has(req.socket.remoteAddress) &&
-  !PROXY_HEADERS.some((h) => h in req.headers) &&
-  /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(req.headers.host || '');
-
 function handler(isAdmin) {
   return async (req, res) => {
     const url = new URL(req.url, 'http://x');
     try {
-      if (isAdmin && !isLocalRequest(req)) throw new HttpError(403, 'El panel solo se puede usar desde este ordenador.');
       if (url.pathname === '/api/config') return send(res, 200, { admin: isAdmin, publicUrl: PUBLIC_URL });
       if (url.pathname.startsWith('/api/groups')) {
         const parts = url.pathname.split('/').filter(Boolean).slice(1);
@@ -255,5 +246,5 @@ function handler(isAdmin) {
 
 http.createServer(handler(false)).listen(PORT, () =>
   console.log(`🎁 Público (unirse y ver resultado): http://localhost:${PORT}  → enlaces con ${PUBLIC_URL}`));
-http.createServer(handler(true)).listen(ADMIN_PORT, '127.0.0.1', () =>
-  console.log(`🔒 Organizador (solo este ordenador): http://localhost:${ADMIN_PORT}`));
+http.createServer(handler(true)).listen(ADMIN_PORT, () =>
+  console.log(`🔒 Organizador (crear grupos y panel): http://localhost:${ADMIN_PORT}`));

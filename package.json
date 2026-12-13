@@ -1,0 +1,9 @@
+{
+  "name": "amigo-invisible",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Amigo invisible sin registro y con el sorteo cifrado",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=20" }
+}
